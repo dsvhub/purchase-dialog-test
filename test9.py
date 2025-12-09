@@ -132,7 +132,14 @@ def write_csv(path, rows, headers):
         writer = csv.DictWriter(f, fieldnames=headers)
         writer.writeheader()
         writer.writerows(rows)
+#####################################################
+# ----------------------------
+# Update inventory when purchase is saved
+# ----------------------------
 
+################################################
+
+###################################################
 def append_csv(path, row, headers):
     exists = os.path.exists(path)
     with open(path, "a", newline="", encoding="utf-8") as f:
@@ -140,17 +147,19 @@ def append_csv(path, row, headers):
         if not exists:
             writer.writeheader()
         writer.writerow(row)
+
+
 #########################################
 def apply_purchase_to_inventory(sku, qty, unit_cost):
     items = read_csv(ITEMS_CSV)
 
     found = None
     for item in items:
-        if item["sku"] == sku:
+        if item.get("sku", "").lower() == sku.lower():
             found = item
             break
 
-    # Auto-create new item if not exists
+    # Auto-create item if needed
     if not found:
         found = {
             "sku": sku,
@@ -167,7 +176,10 @@ def apply_purchase_to_inventory(sku, qty, unit_cost):
     # Update cost
     found["unit_cost"] = str(unit_cost)
 
-    write_csv(ITEMS_CSV, items)
+    # --- IMPORTANT: Write with proper headers ---
+    headers = ["sku", "name", "qty_on_hand", "unit_cost"]
+    write_csv(ITEMS_CSV, items, headers)
+
 
 ####################################################
 
